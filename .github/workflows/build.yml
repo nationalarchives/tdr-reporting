@@ -1,6 +1,23 @@
 name: TDR Tag and pre deploy
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: 'Environment'
+        required: true
+        options:
+          - intg
+          - staging
+          - prod
+          - dev
+          - drdev
+        default: 'drdev'
+      snapshot:
+        description: 'Build a dev snapshot from the current branch instead of the next release version'
+        type: boolean
+        required: false
+        default: false
   push:
     branches:
       - main
@@ -11,13 +28,16 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_build.yml@51a06bbc08eb65018238b144d0ad8bfd707a8ffa # v0.0.50
+    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_build.yml@714115ab533f9f6b0b4fed5a4293e9d57c2b89d8 # v0.0.50
     with:
       repo-name: tdr-reporting
       lambda-name: reporting
       artifact-name: function
       artifact-file-type: zip
       artifact-path: lambda
+      snapshot: ${{ inputs.snapshot }}
+      environment: ${{ inputs.environment }}
+      account-regional-code-bucket: true
       build-command: |
         mkdir lambda
         docker build -t function .
@@ -36,7 +56,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: gh workflow run deploy.yml -f environment=intg -f to-deploy=${NEXT_VERSION}
+      - run: |
+          gh workflow run deploy.yml --ref "$WORKFLOW_REF" \
+            -f environment=drdev \
+            -f to-deploy=${NEXT_VERSION}
         env:
           GITHUB_TOKEN: ${{ secrets.WORKFLOW_PAT }}
           NEXT_VERSION: ${{ needs.pre-deploy.outputs.next-version }}
+          WORKFLOW_REF: ${{ github.ref_name }}
