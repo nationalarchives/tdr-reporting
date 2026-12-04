@@ -7,6 +7,10 @@ class ConsignmentMetadata(Type):
     value = Field(str)
 
 
+class ConsignmentMetadataFilter(Input):
+    propertyNames = Field(list_of(str))
+
+
 class FileMetadata(Type):
     clientSideFileSize = Field(int)
 
@@ -35,7 +39,8 @@ class Consignment(Type):
     transferringBodyName = Field(str)
     transferringBodyTdrCode = Field(str)
     seriesName = Field(str)
-    consignmentMetadata = Field(list_of(ConsignmentMetadata))
+    consignmentMetadata = Field(list_of(ConsignmentMetadata),
+                                args={'consignmentMetadataFiltersInput': ConsignmentMetadataFilter})
 
 
 class Edge(Type):

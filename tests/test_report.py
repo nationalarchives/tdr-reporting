@@ -343,6 +343,11 @@ def test_get_source_system(node, expected):
     assert report_types.get_source_system(node) == expected
 
 
+def test_consignments_query_only_requests_source_system_metadata():
+    query = str(report.get_query())
+    assert 'consignmentMetadata(consignmentMetadataFiltersInput: {propertyNames: ["SourceSystem"]})' in query
+
+
 @pytest.mark.parametrize('report_type', reports)
 @httpretty.activate(allow_net_connect=False)
 @patch('reporting.report.HTTPEndpoint')
