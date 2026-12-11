@@ -49,7 +49,7 @@ def get_query(cursor=None):
     node.transferringBodyName()
     node.transferringBodyTdrCode()
     node.seriesName()
-    node.consignmentMetadata()
+    node.consignmentMetadata(consignmentMetadataFiltersInput={'propertyNames': ['SourceSystem']})
     node.consignmentMetadata.propertyName()
     node.consignmentMetadata.value()
     edges.cursor()
