@@ -23,7 +23,7 @@ permissions:
   contents: write
 jobs:
   deploy:
-    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_deploy.yml@4b2753940019ebbed38030f1aca49f0eb123a45e # v0.0.55
+    uses: nationalarchives/tdr-github-actions/.github/workflows/lambda_deploy.yml@f309d6765bda2d6320c581fb66563685daf65645 # v0.0.57
     with:
       lambda-name: reporting
       deployment-package: function.zip
